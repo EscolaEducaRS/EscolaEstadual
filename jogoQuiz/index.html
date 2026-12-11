@@ -5,15 +5,24 @@
     <title>Quiz de Matemática - Escola Estadual</title>
     <style>
         body { font-family: sans-serif; text-align: center; background: #eef; }
-        #game-container { max-width: 600px; margin: 50px auto; background: white; padding: 20px; border-radius: 15px; }
+        #game-container { max-width: 600px; margin: 50px auto; background: white; padding: 20px; border-radius: 15px; position: relative; }
+        #btn-voltar-portal { position: absolute; top: 16px; left: 16px; padding: 8px 14px; background: #E74C3C; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.85rem; }
+        #timer { font-size: 20px; font-weight: bold; color: #E74C3C; margin-bottom: 10px; }
         .opcoes { display: flex; justify-content: center; gap: 10px; margin-top: 20px; }
         .alternativa { padding: 15px; background: #2196F3; color: white; border-radius: 8px; cursor: grab; min-width: 40px; }
         #zona-resposta { width: 100px; height: 50px; border: 2px dashed #4CAF50; display: inline-block; vertical-align: middle; line-height: 50px; font-size: 24px; font-weight: bold; }
         .dificuldade-btn { margin: 5px; padding: 10px; cursor: pointer; }
+        #overlay-resultado { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 2000; justify-content: center; align-items: center; }
+        #overlay-resultado div { background: #34495E; color: white; padding: 40px; border-radius: 20px; border: 5px solid #2ECC71; max-width: 500px; }
+        #overlay-resultado h1 { margin-top: 0; }
+        .btn-ui { padding: 18px 36px; font-size: 20px; font-weight: bold; cursor: pointer; border-radius: 15px; border: none; margin: 10px; }
+        .btn-play { background: #27AE60; color: white; }
+        .btn-exit { background: #C0392B; color: white; }
     </style>
 </head>
 <body>
     <div id="game-container">
+        <button id="btn-voltar-portal">Voltar ao Portal</button>
         <h2 id="saudacao">Bem-vindo!</h2>
         <div id="seletor-dificuldade">
             <p>Escolha o nível:</p>
@@ -23,6 +32,7 @@
         </div>
 
         <div id="area-pergunta" style="display:none;">
+            <div id="timer">⏱ 60s</div>
             <p id="enunciado" style="font-size: 24px;"></p>
             <div id="pergunta-visual">
                 <span id="calculo"></span> = <div id="zona-resposta" ondrop="soltar(event)" ondragover="permitirSoltar(event)">?</div>
@@ -31,6 +41,18 @@
             <p id="feedback"></p>
         </div>
     </div>
+
+    <div id="overlay-resultado">
+        <div>
+            <h1>⏰ TEMPO ESGOTADO</h1>
+            <p>Acertos: <strong id="res-acertos"></strong></p>
+            <p>Pontuação: <span id="res-pontuacao" style="color:#2ECC71; font-size:28px;"></span></p>
+            <button id="btn-jogar-novamente" class="btn-ui btn-play">JOGAR NOVAMENTE</button>
+            <button id="btn-voltar-portal-resultado" class="btn-ui btn-exit">VOLTAR AO PORTAL</button>
+        </div>
+    </div>
+
+    <script src="../shared/storage.js"></script>
     <script src="quiz.js"></script>
 </body>
 </html>

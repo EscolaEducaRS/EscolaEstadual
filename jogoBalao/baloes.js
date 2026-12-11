@@ -27,7 +27,8 @@ class BalloonGame {
      */
     getSafeUserName() {
         try {
-            return localStorage.getItem('escola_nome') || 'Estudante';
+            const jogador = Storage.getJogador();
+            return (jogador && jogador.nome) || 'Estudante';
         } catch (e) {
             console.error('Erro ao recuperar nome:', e);
             return 'Estudante';
@@ -263,7 +264,7 @@ class BalloonGame {
                     <p>Fase Alcançada: <strong>${this.phase}</strong></p>
                     <p>Tempo Médio: <strong>${avg}s</strong></p>
                     <button id="btn-retry" class="btn-ui btn-play">JOGAR NOVAMENTE</button>
-                    <button id="btn-quit" class="btn-ui btn-exit">SAIR</button>
+                    <button id="btn-quit" class="btn-ui btn-exit">VOLTAR AO PORTAL</button>
                 </div>
             `;
             overlay.style.display = 'flex';
@@ -298,19 +299,8 @@ class BalloonGame {
      */
     saveRanking() {
         try {
-            let rank = [];
-            try {
-                const stored = localStorage.getItem('rank_balao_final');
-                rank = stored ? JSON.parse(stored) : [];
-            } catch (e) {
-                console.error('Erro ao ler ranking:', e);
-                rank = [];
-            }
-
             const avg = this.calculateAvg();
-            rank.push({ n: this.userName, p: this.score, t: parseFloat(avg) });
-            rank.sort((a, b) => b.p - a.p || a.t - b.t);
-            localStorage.setItem('rank_balao_final', JSON.stringify(rank.slice(0, 10)));
+            Storage.salvarPontuacao('balao', this.score, { fase: this.phase, tempoMedio: parseFloat(avg) });
             this.renderRanking();
         } catch (e) {
             console.error('Erro ao salvar ranking:', e);
@@ -323,19 +313,11 @@ class BalloonGame {
      */
     renderRanking() {
         try {
-            let data = [];
-            try {
-                const stored = localStorage.getItem('rank_balao_final');
-                data = stored ? JSON.parse(stored) : [];
-            } catch (e) {
-                console.error('Erro ao ler ranking para renderizar:', e);
-                data = [];
-            }
-
+            const data = Storage.getRanking('balao');
             const container = document.getElementById('rank-data');
             if (container) {
                 container.innerHTML = data.map((r, i) =>
-                    `<div><span>${i + 1}º ${r.n}</span> <span>${r.p}pts (${r.t}s)</span></div>`
+                    `<div><span>${i + 1}º ${r.nome}</span> <span>${r.pontuacao}pts (${r.tempoMedio}s)</span></div>`
                 ).join('');
             }
         } catch (e) {
@@ -388,6 +370,7 @@ class BalloonGame {
 
 // Inicialização segura após carregamento do DOM
 window.onload = () => {
+    if (!Storage.exigirJogador()) return;
     try {
         new BalloonGame();
     } catch (e) {
